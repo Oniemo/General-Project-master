@@ -1,0 +1,129 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:test2.ViewModels"
+        xmlns:dto="using:test2.Shared.Dtos"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="test2.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Каталог продуктов"
+        Width="1100"
+        Height="700"
+        MinWidth="900"
+        MinHeight="620">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
+        <Border Grid.Row="0"
+                Padding="12"
+                Margin="0,0,0,12"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
+                <Button Grid.Column="0"
+                        Content="{Binding VerificationOfClear}"
+                        Command="{Binding ClearProductsCommand}" />
+                <Button Grid.Column="1"
+                        Content="Сортировка"
+                        Command="{Binding ShowSortCommand}" />
+                <Button Grid.Column="2"
+                        Content="{Binding TitleNewProduct}"
+                        Command="{Binding ShowAddProductDialogCommand}" />
+                <TextBox Grid.Column="4"
+                         Width="280"
+                         Text="{Binding SearchText}"
+                         Watermark="Поиск по названию или ID..." />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                IsVisible="{Binding Isvisible}"
+                Padding="12"
+                Margin="0,0,0,12"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Grid ColumnDefinitions="2*,2*,*,2*,Auto" ColumnSpacing="10">
+
+                <TextBox Grid.Column="0"
+                         Text="{Binding ProductName}"
+                         Watermark="Название продукта" />
+                <ComboBox Grid.Column = "1"  PlaceholderText="Категория" ItemsSource = "{Binding Categories}" SelectedItem = "{Binding ProductCategory}"/>
+              
+                <TextBox Grid.Column="2"
+                         Text="{Binding ProductPrice}"
+                         Watermark="Цена" />
+                <TextBox Grid.Column="3"
+                         Text="{Binding ProductAddres}"
+                         Watermark="Адрес" />
+                
+              <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="10">
+                    <ComboBox ItemsSource = "{Binding Statuses}"  PlaceholderText="Статус" SelectedItem = "{Binding ProductStatus}"/>
+                    <Button Command="{Binding AddProductCommand}"
+                    
+                            Content="Добавить" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="3*,Auto" ColumnSpacing="12">
+            <Border Grid.Column="0"
+                    Padding="12"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid RowDefinitions="Auto,*">
+                    <Grid Grid.Row="0" ColumnDefinitions="0.2*,2*,*,2*,2*,Auto" Margin="0,0,0,8">
+                        <TextBlock Grid.Column="0" Text="№" FontWeight="Bold" />
+                        <TextBlock Grid.Column="1" Text="Название" FontWeight="Bold" />
+                        <TextBlock Grid.Column="2" Text="Категория" FontWeight="Bold" />
+                        <TextBlock Grid.Column="3" Text="Цена" FontWeight="Bold" />
+                        <TextBlock Grid.Column="4" Text="Адрес" FontWeight="Bold" />
+                        <TextBlock Grid.Column="5" Text="Статус" FontWeight="Bold" />
+                    </Grid>
+
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Products}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="dto:ProductDto">
+                                <Grid ColumnDefinitions="0.2*,2*,*,2*,2*,Auto" Margin="0,4">
+                                    <TextBlock Grid.Column="0" Text="{Binding Id}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Category}" />
+                                    <TextBlock Grid.Column="3" Text="{Binding Price, StringFormat='{}{0:F2}'}" />
+                                    <TextBlock Grid.Column="4" Text="{Binding Addres}" />
+                                    <TextBlock Grid.Column="5" Text="{Binding Status}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1"
+                    IsVisible="{Binding SortIsVisible}"
+                    Padding="12"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Width="220">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Фильтр и сортировка" FontWeight="Bold" />
+                    <TextBlock Text="Категория" />
+                    <ComboBox ItemsSource="{Binding SortCategories}" SelectedItem="{Binding SelectedCategory}" >
+                    </ComboBox>
+                    <TextBlock Text="Сортировка" />
+                    <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" />
+                    <ComboBox ItemsSource="{Binding SortStatuses}" SelectedItem="{Binding SelectedStatus}" PlaceholderText = "Статус" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                <Button Content="Страница 1" Command="{Binding GoPage1Command}" />
+                <Button Content="Страница 2" Command="{Binding GoPage2Command}" />
+                <Button Content="Страница 3" Command="{Binding GoPage3Command}" />
+            </StackPanel>
+
+            <ContentControl Grid.Column="2" Content="{Binding CurrentPage}" />
+        </Grid>
+    </Grid>
+</Window>

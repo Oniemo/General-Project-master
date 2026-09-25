@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="test2.Api/test2.Api.csproj" />
+  <Project Path="test2.Shared/test2.Shared.csproj" />
+  <Project Path="test2/test2.csproj" />
+</Solution>
