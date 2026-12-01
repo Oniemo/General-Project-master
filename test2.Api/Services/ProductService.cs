@@ -80,6 +80,8 @@ namespace test2.Api.Services
         public async Task ClearAsync()
         {
             await _context.Products.ExecuteDeleteAsync();
+            await _context.Database.ExecuteSqlRawAsync(
+        "DELETE FROM sqlite_sequence WHERE name = 'Products'");
         }
         private static ProductDto ToDto(Product product)
         {
