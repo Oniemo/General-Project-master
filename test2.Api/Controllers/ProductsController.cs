@@ -47,6 +47,13 @@ namespace test2.Api.Controllers
             return NoContent();
         }
 
+        [HttpDelete]
+public async Task<IActionResult> Clear()
+{
+    await _productService.ClearAsync();
+    return NoContent();
+}
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {

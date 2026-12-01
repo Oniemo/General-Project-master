@@ -226,25 +226,32 @@ namespace test2.ViewModels
         [ObservableProperty]
         private string verificationOfClear = "Очистить";
 
-        [RelayCommand]
-        private void ClearProducts()
-        {
+       [RelayCommand]
+private async Task ClearProducts()
+{
+    Count += 1;
+    if (Count == 1)
+    {
+        VerificationOfClear = "Вы уверены?";
+        return;
+    }
 
-            Count += 1;
-            if (Count == 1)
-            {
-                VerificationOfClear = "Вы уверены?";
-            }
-            if (Count == 2)
-            {
-                VerificationOfClear = "Очистить";
-                _allproducts.Clear();
-                Products.Clear();
-                Count = 0;
-            }
+    Count = 0;
+    VerificationOfClear = "Очистить";
 
+    try
+    {
+        await _productApi.ClearAsync();
+    }
+    catch (HttpRequestException ex)
+    {
+        Debug.WriteLine(ex.Message);
+        return;
+    }
 
-        }
+    _allproducts.Clear();
+    Products.Clear();
+}
         [ObservableProperty]
         private string newProductName = "";
 

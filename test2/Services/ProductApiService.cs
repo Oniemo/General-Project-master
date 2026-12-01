@@ -8,6 +8,7 @@ namespace test2.Services
 {
     public class ProductApiService : IProductApiService
     {
+       
         private const string Endpoint = "api/products";
 
         private readonly HttpClient _http;
@@ -35,6 +36,12 @@ namespace test2.Services
             response.EnsureSuccessStatusCode();
         }
 
+
+        public async Task ClearAsync()
+        {
+            var response = await _http.DeleteAsync(Endpoint);
+            response.EnsureSuccessStatusCode();
+        }
         public async Task DeleteAsync(int id)
         {
             var response = await _http.DeleteAsync($"{Endpoint}/{id}");

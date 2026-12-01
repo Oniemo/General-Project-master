@@ -10,5 +10,6 @@ namespace test2.Services
         Task<ProductDto?> CreateAsync(SaveProductDto dto);
         Task UpdateAsync(int id, SaveProductDto dto);
         Task DeleteAsync(int id);
+        Task ClearAsync();
     }
 }

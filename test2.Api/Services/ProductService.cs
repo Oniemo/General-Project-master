@@ -38,7 +38,6 @@ namespace test2.Api.Services
                 Addres = dto.Addres,
                 Price = dto.Price,
                 Status = dto.Status,
-                TitleOfStatus = dto.TitleOfStatus
             };
 
             _context.Products.Add(product);
@@ -58,7 +57,7 @@ namespace test2.Api.Services
             product.Addres = dto.Addres;
             product.Price = dto.Price;
             product.Status = dto.Status;
-            product.TitleOfStatus = dto.TitleOfStatus;
+            
 
             await _context.SaveChangesAsync();
 
@@ -77,6 +76,11 @@ namespace test2.Api.Services
             return true;
         }
         
+
+        public async Task ClearAsync()
+        {
+            await _context.Products.ExecuteDeleteAsync();
+        }
         private static ProductDto ToDto(Product product)
         {
             return new ProductDto
@@ -87,7 +91,6 @@ namespace test2.Api.Services
                 Addres = product.Addres,
                 Price = product.Price,
                 Status = product.Status,
-                TitleOfStatus = product.TitleOfStatus
             };
         }
     }
