@@ -13,6 +13,12 @@ builder.Services.AddScoped<IProductService, ProductService>();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<DataContext>().Database.Migrate();
+}
+
+
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
