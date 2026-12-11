@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using test2.Services;
 using test2.Shared.Dtos;
+using System;
 
 
 namespace test2.ViewModels
@@ -114,6 +115,56 @@ namespace test2.ViewModels
             ApplyFilters();
         }
 
+    [ObservableProperty]
+    private double priceLimitMax = 0;
+
+    [ObservableProperty]
+    private double priceFrom = 0;
+
+    [ObservableProperty]
+    private double priceTo = 0;
+
+    partial void OnPriceFromChanged(double value)
+    {
+        if (value > PriceTo)
+            PriceTo = value;   // «от» уткнулся в «до» и подтолкнул его
+        ApplyFilters();
+    }
+
+    partial void OnPriceToChanged(double value)
+    {
+        if (value < PriceFrom)
+            PriceFrom = value; // «до» уткнулся в «от» и подтолкнул его
+        ApplyFilters();
+    }
+
+    private void UpdatePriceBounds(bool reset)
+    {
+    var max = _allproducts.Count == 0
+        ? 0
+        : (double)Math.Ceiling(_allproducts.Max(p => p.Price));
+
+    bool toWasAtMax = PriceTo >= PriceLimitMax;
+
+    PriceLimitMax = max;
+
+    if (reset)
+    {
+        PriceFrom = 0;
+        PriceTo = max;
+    }
+    else
+    {
+        if (toWasAtMax)
+            PriceTo = max;          // если «до» стояло на максимуме, новый дорогой товар не пропадёт
+        if (PriceFrom > max)
+            PriceFrom = max;
+    }
+}
+
+
+
+
         private void ApplyFilters()
         {
             var query = _allproducts.AsEnumerable();
@@ -136,6 +187,7 @@ namespace test2.ViewModels
                 query = query.Where(p => p.Category == SelectedCategory);
             }
 
+            query = query.Where(p => (double)p.Price >= PriceFrom && (double)p.Price <= PriceTo);
             query = SelectedSort switch
             {
                 "Name ↑" => query.OrderBy(p => p.Name),
@@ -230,7 +282,7 @@ namespace test2.ViewModels
                 Debug.WriteLine(ex.Message);
                 return;
             }
-
+            UpdatePriceBounds(reset: true);
             ApplyFilters();
         }
         [ObservableProperty]
@@ -260,6 +312,7 @@ private async Task ClearProducts()
     }
 
     _allproducts.Clear();
+    UpdatePriceBounds(reset: true);
     Products.Clear();
 }
 
@@ -374,6 +427,7 @@ private async Task DeleteSelected()
                 return;
 
             _allproducts.Add(product);
+            UpdatePriceBounds(reset: false);
             ApplyFilters();
 
             ProductName = string.Empty;

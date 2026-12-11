@@ -119,6 +119,27 @@
                     <TextBlock Text="Сортировка" />
                     <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" />
                     <ComboBox ItemsSource="{Binding SortStatuses}" SelectedItem="{Binding SelectedStatus}" PlaceholderText = "Статус" />
+                    <TextBlock Text="Цена" Margin="0,8,0,0" />
+
+<Grid ColumnDefinitions="*,*">
+    <TextBlock Grid.Column="0"
+               Text="{Binding PriceFrom, StringFormat='от {0:F0}'}" />
+    <TextBlock Grid.Column="1"
+               HorizontalAlignment="Right"
+               Text="{Binding PriceTo, StringFormat='до {0:F0}'}" />
+</Grid>
+
+<Slider Minimum="0"
+        Maximum="{Binding PriceLimitMax}"
+        Value="{Binding PriceFrom}"
+        TickFrequency="1"
+        IsSnapToTickEnabled="True" />
+
+<Slider Minimum="0"
+        Maximum="{Binding PriceLimitMax}"
+        Value="{Binding PriceTo}"
+        TickFrequency="1"
+        IsSnapToTickEnabled="True" />
                 </StackPanel>
             </Border>
         </Grid>
