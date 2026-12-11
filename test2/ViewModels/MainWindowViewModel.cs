@@ -28,6 +28,12 @@ namespace test2.ViewModels
             SelectedSort = "Reset";
             SelectedStatus = "All";
             
+            SelectedProducts.CollectionChanged += (_, _) =>
+{
+            DeleteSelectedCommand.NotifyCanExecuteChanged();
+            OnPropertyChanged(nameof(DeleteSelectedText));
+};
+
             LoadProductsCommand.Execute(null);
         }
         [ObservableProperty]
@@ -190,6 +196,10 @@ namespace test2.ViewModels
         private List<ProductDto> _allproducts = new();
         public ObservableCollection<ProductDto> Products { get; } = new();
 
+        public ObservableCollection<ProductDto> SelectedProducts { get; } = new();
+
+        public string DeleteSelectedText => $"Удалить выбранные ({SelectedProducts.Count})";
+
         [ObservableProperty]
         private string productName = string.Empty;
 
@@ -252,6 +262,36 @@ private async Task ClearProducts()
     _allproducts.Clear();
     Products.Clear();
 }
+
+private bool CanDeleteSelected() => SelectedProducts.Count > 0;
+
+[RelayCommand(CanExecute = nameof(CanDeleteSelected))]
+private async Task DeleteSelected()
+{
+    var toDelete = SelectedProducts.ToList();
+    if (toDelete.Count == 0)
+        return;
+
+    var deletedIds = new HashSet<int>();
+
+    foreach (var product in toDelete)
+    {
+        try
+        {
+            await _productApi.DeleteAsync(product.Id);
+            deletedIds.Add(product.Id);
+        }
+        catch (HttpRequestException ex)
+        {
+            Debug.WriteLine(ex.Message);
+        }
+    }
+
+    // убираем из локального кэша только то, что реально удалилось на сервере
+    _allproducts.RemoveAll(p => deletedIds.Contains(p.Id));
+    ApplyFilters(); // перестроит Products и сбросит выделение
+}
+
         [ObservableProperty]
         private string newProductName = "";
 

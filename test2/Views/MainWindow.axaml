@@ -30,6 +30,10 @@
                 <Button Grid.Column="2"
                         Content="{Binding TitleNewProduct}"
                         Command="{Binding ShowAddProductDialogCommand}" />
+                <Button Grid.Column="3"
+                    HorizontalAlignment="Left"
+                    Content="{Binding DeleteSelectedText}"
+                    Command="{Binding DeleteSelectedCommand}" />
                 <TextBox Grid.Column="4"
                          Width="280"
                          Text="{Binding SearchText}"
@@ -81,7 +85,10 @@
                         <TextBlock Grid.Column="5" Text="Статус" FontWeight="Bold" />
                     </Grid>
 
-                    <ListBox Grid.Row="1" ItemsSource="{Binding Products}">
+                    <ListBox Grid.Row="1"
+         ItemsSource="{Binding Products}"
+         SelectedItems="{Binding SelectedProducts}"
+         SelectionMode="Multiple,Toggle">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="dto:ProductDto">
                                 <Grid ColumnDefinitions="0.2*,2*,*,2*,2*,Auto" Margin="0,4">
