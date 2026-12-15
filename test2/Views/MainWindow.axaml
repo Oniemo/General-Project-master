@@ -13,6 +13,15 @@
         Height="700"
         MinWidth="900"
         MinHeight="620">
+    <Window.Styles>
+        <Style Selector ="TextBlock.instock">
+            <Setter Property="Foreground" Value="#2E9E4F" />
+        </Style>
+        <Style Selector ="TextBlock.outstock">
+            <Setter Property="Foreground" Value="#D64545" />
+        </Style>
+    </Window.Styles>
+        
 
     <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16">
         <Border Grid.Row="0"
@@ -30,10 +39,15 @@
                 <Button Grid.Column="2"
                         Content="{Binding TitleNewProduct}"
                         Command="{Binding ShowAddProductDialogCommand}" />
-                <Button Grid.Column="3"
-                    HorizontalAlignment="Left"
-                    Content="{Binding DeleteSelectedText}"
-                    Command="{Binding DeleteSelectedCommand}" />
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Left">
+                    <Button Content="{Binding DeleteSelectedText}"
+                        Command="{Binding DeleteSelectedCommand}" />
+                    <Button Content="{Binding SelectAllText}"
+                        Command="{Binding ToggleSelectAllCommand}"
+                        MinWidth="140"
+                        HorizontalContentAlignment="Center" />
+</StackPanel>
+
                 <TextBox Grid.Column="4"
                          Width="280"
                          Text="{Binding SearchText}"
@@ -86,9 +100,9 @@
                     </Grid>
 
                     <ListBox Grid.Row="1"
-         ItemsSource="{Binding Products}"
-         SelectedItems="{Binding SelectedProducts}"
-         SelectionMode="Multiple,Toggle">
+                        ItemsSource="{Binding Products}"
+                        SelectedItems="{Binding SelectedProducts}"
+                        SelectionMode="Multiple,Toggle">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="dto:ProductDto">
                                 <Grid ColumnDefinitions="0.2*,2*,*,2*,2*,Auto" Margin="0,4">
@@ -97,11 +111,21 @@
                                     <TextBlock Grid.Column="2" Text="{Binding Category}" />
                                     <TextBlock Grid.Column="3" Text="{Binding Price, StringFormat='{}{0:F2}'}" />
                                     <TextBlock Grid.Column="4" Text="{Binding Addres}" />
-                                    <TextBlock Grid.Column="5" Text="{Binding Status}" />
+                                    <TextBlock Grid.Column="5"
+                                    Text="{Binding Status}"
+                                    Classes.instock="{Binding Status, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='In Stock'}"
+                                    Classes.outstock="{Binding Status, Converter={x:Static ObjectConverters.Equal}, ConverterParameter='Out of Stock'}" />
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                    <TextBlock Grid.Row = "1"
+                    Text = "Ничего не найдено"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Opacity="0.6"
+                    IsHitTestVisible="False"
+                    IsVisible="{Binding IsEmptyResult}" />
                 </Grid>
             </Border>
 
@@ -140,6 +164,11 @@
         Value="{Binding PriceTo}"
         TickFrequency="1"
         IsSnapToTickEnabled="True" />
+        <Button Content="Сбросить фильтры"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Center"
+        Margin="0,8,0,0"
+        Command="{Binding ResetFiltersCommand}" />
                 </StackPanel>
             </Border>
         </Grid>
@@ -150,7 +179,10 @@
                 <Button Content="Страница 2" Command="{Binding GoPage2Command}" />
                 <Button Content="Страница 3" Command="{Binding GoPage3Command}" />
             </StackPanel>
-
+            <TextBlock Grid.Column="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Text="{Binding CounterText}" />
             <ContentControl Grid.Column="2" Content="{Binding CurrentPage}" />
         </Grid>
     </Grid>

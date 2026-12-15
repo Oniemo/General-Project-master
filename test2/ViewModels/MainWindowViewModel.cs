@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using test2.Services;
 using test2.Shared.Dtos;
 using System;
+using Avalonia;
 
 
 namespace test2.ViewModels
@@ -30,10 +31,11 @@ namespace test2.ViewModels
             SelectedStatus = "All";
             
             SelectedProducts.CollectionChanged += (_, _) =>
-{
+            {
             DeleteSelectedCommand.NotifyCanExecuteChanged();
             OnPropertyChanged(nameof(DeleteSelectedText));
-};
+            OnPropertyChanged(nameof(SelectAllText));
+            };
 
             LoadProductsCommand.Execute(null);
         }
@@ -211,6 +213,7 @@ namespace test2.ViewModels
             {
                 Products.Add(item);
             }
+            RefreshCounters();
         }
 
 
@@ -251,6 +254,16 @@ namespace test2.ViewModels
         public ObservableCollection<ProductDto> SelectedProducts { get; } = new();
 
         public string DeleteSelectedText => $"Удалить выбранные ({SelectedProducts.Count})";
+        public string CounterText => $"Найдено: {Products.Count} из {_allproducts.Count}";
+        public bool IsEmptyResult => Products.Count == 0;
+
+        private void RefreshCounters()
+        {
+            OnPropertyChanged(nameof(CounterText));
+            OnPropertyChanged(nameof(IsEmptyResult));
+            OnPropertyChanged(nameof(SelectAllText));
+        }
+        
 
         [ObservableProperty]
         private string productName = string.Empty;
@@ -313,6 +326,7 @@ private async Task ClearProducts()
 
     _allproducts.Clear();
     UpdatePriceBounds(reset: true);
+    RefreshCounters();
     Products.Clear();
 }
 
@@ -344,6 +358,33 @@ private async Task DeleteSelected()
     _allproducts.RemoveAll(p => deletedIds.Contains(p.Id));
     ApplyFilters(); // перестроит Products и сбросит выделение
 }
+
+        [RelayCommand]
+        private void ResetFilters()
+        {
+            SearchText = string.Empty;
+            SelectedCategory = "All";
+            SelectedStatus = "All";
+            SelectedSort = "Reset";
+            PriceFrom = 0;
+            PriceTo = PriceLimitMax;
+        }
+        private bool AllSelected => Products.Count > 0 && SelectedProducts.Count == Products.Count;
+        public string SelectAllText => AllSelected ? "Снять выделение" : "Выбрать все";
+
+        [RelayCommand]
+        private void ToggleSelectAll()
+        {
+            if (AllSelected)
+            {
+                SelectedProducts.Clear();
+                return;
+            }
+
+            SelectedProducts.Clear();
+            foreach (var p in Products)
+                SelectedProducts.Add(p);
+            }
 
         [ObservableProperty]
         private string newProductName = "";
