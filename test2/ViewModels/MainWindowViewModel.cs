@@ -38,6 +38,7 @@ namespace test2.ViewModels
             };
 
             LoadProductsCommand.Execute(null);
+            LoadCategoriesCommand.Execute(null);
         }
         [ObservableProperty]
         private string _selectedStatus;
@@ -60,21 +61,17 @@ namespace test2.ViewModels
             "Name ↑",
             "Name ↓",
             "Price ↑",
-            "Price ↓"
+            "Price ↓",
+            "Category ↑",
+            "Category ↓"
         };
-        public List<string> Categories { get; } = new()
-        {   
-            "Electronics",
-            "Furniture"
-        };
+        public ObservableCollection<string> Categories { get; } = new();
 
         
 
-        public List<string> SortCategories { get; } = new()
-        {   
-            "All",
-            "Electronics",
-            "Furniture"
+        public ObservableCollection<string> SortCategories { get; } = new()
+        {
+            "All"
         };
 
         public List<string> Statuses { get; } = new()
@@ -196,6 +193,8 @@ namespace test2.ViewModels
                 "Name ↓" => query.OrderByDescending(p => p.Name),
                 "Price ↑" => query.OrderBy(p => p.Price),
                 "Price ↓" => query.OrderByDescending(p => p.Price),
+                "Category ↑" => query.OrderBy(p => p.Category).ThenBy(p => p.Name),
+                "Category ↓" => query.OrderByDescending(p => p.Category).ThenBy(p => p.Name),
                 _ => query
             };
 
@@ -434,6 +433,137 @@ private async Task DeleteSelected()
                 TitleNewProduct = "Открыть добавление продукта";
             }
 
+        }
+
+                [ObservableProperty]
+        private bool isAddCategoryVisible;
+
+        [ObservableProperty]
+        private string newCategoryName = string.Empty;
+
+        [ObservableProperty]
+        private string categoryMessage = string.Empty;
+
+        private void AddCategoryToLists(string name)
+        {
+            // список не очищаем, иначе ComboBox сбросит выбранное значение
+            if (!Categories.Contains(name))
+                Categories.Add(name);
+            if (!SortCategories.Contains(name))
+                SortCategories.Add(name);
+        }
+
+        [RelayCommand]
+        private async Task LoadCategories()
+        {
+            try
+            {
+                foreach (var category in await _productApi.GetCategoriesAsync())
+                    AddCategoryToLists(category.Name);
+            }
+            catch (HttpRequestException ex)
+            {
+                Debug.WriteLine(ex.Message);
+                CategoryMessage = "Не удалось загрузить категории";
+            }
+        }
+
+        [RelayCommand]
+        private void ShowAddCategory()
+        {
+            IsAddCategoryVisible = !IsAddCategoryVisible;
+            CategoryMessage = string.Empty;
+        }
+
+        [RelayCommand]
+        private async Task AddCategory()
+        {
+            var name = NewCategoryName.Trim();
+            if (name.Length == 0)
+            {
+                CategoryMessage = "Введите название категории";
+                return;
+            }
+
+            CategoryDto? category;
+            try
+            {
+                category = await _productApi.CreateCategoryAsync(name);
+            }
+            catch (HttpRequestException ex)
+            {
+                Debug.WriteLine(ex.Message);
+                CategoryMessage = ex.StatusCode == System.Net.HttpStatusCode.Conflict
+                    ? "Такая категория уже есть"
+                    : "Не удалось сохранить категорию";
+                return;
+            }
+
+            if (category == null)
+                return;
+
+            AddCategoryToLists(category.Name);
+            ProductCategory = category.Name; // сразу выбираем для нового товара
+            NewCategoryName = string.Empty;
+            CategoryMessage = string.Empty;
+            IsAddCategoryVisible = false;
+        }
+
+
+
+                [ObservableProperty]
+        private string? categoryToDelete;
+
+        [ObservableProperty]
+        private string deleteCategoryMessage = string.Empty;
+
+        [ObservableProperty]
+        private string deleteCategoryError = string.Empty;
+
+        [RelayCommand]
+        private void AskDeleteCategory(string name)
+        {
+            var count = _allproducts.Count(p => p.Category == name);
+            DeleteCategoryMessage = count == 0
+                ? "В этой категории нет товаров."
+                : $"Вместе с ней будут удалены товары: {count} шт. Отменить это нельзя.";
+            DeleteCategoryError = string.Empty;
+            CategoryToDelete = name;
+        }
+
+        [RelayCommand]
+        private void CancelDeleteCategory() => CategoryToDelete = null;
+
+        [RelayCommand]
+        private async Task ConfirmDeleteCategory()
+        {
+            var name = CategoryToDelete;
+            if (name == null)
+                return;
+
+            try
+            {
+                await _productApi.DeleteCategoryAsync(name);
+            }
+            catch (HttpRequestException ex)
+            {
+                Debug.WriteLine(ex.Message);
+                DeleteCategoryError = "Не удалось удалить категорию";
+                return;
+            }
+
+            if (SelectedCategory == name)
+                SelectedCategory = "All";
+            if (ProductCategory == name)
+                ProductCategory = string.Empty;
+
+            Categories.Remove(name);
+            SortCategories.Remove(name);
+            _allproducts.RemoveAll(p => p.Category == name);
+            UpdatePriceBounds(reset: false);
+            ApplyFilters();
+
+            CategoryToDelete = null;
         }
 
         [RelayCommand]

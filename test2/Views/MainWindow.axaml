@@ -20,6 +20,23 @@
         <Style Selector ="TextBlock.outstock">
             <Setter Property="Foreground" Value="#D64545" />
         </Style>
+
+        <Style Selector="Button.trash">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="Button.trash:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.danger /template/ ContentPresenter">
+            <Setter Property="Background" Value="#D64545" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#B93535" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
     </Window.Styles>
         
 
@@ -61,12 +78,67 @@
                 Margin="0,0,0,12"
                 BorderThickness="1"
                 CornerRadius="8">
+                <StackPanel Spacing="10">
             <Grid ColumnDefinitions="2*,2*,*,2*,Auto" ColumnSpacing="10">
 
                 <TextBox Grid.Column="0"
                          Text="{Binding ProductName}"
                          Watermark="Название продукта" />
-                <ComboBox Grid.Column = "1"  PlaceholderText="Категория" ItemsSource = "{Binding Categories}" SelectedItem = "{Binding ProductCategory}"/>
+                <Button x:Name="CategoryButton"
+        Grid.Column="1"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Left">
+    <Panel>
+        <TextBlock Text="Категория  ▾"
+                   Opacity="0.6"
+                   IsVisible="{Binding ProductCategory, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+        <TextBlock Text="{Binding ProductCategory, StringFormat='{}{0}  ▾'}"
+                   IsVisible="{Binding ProductCategory, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </Panel>
+
+    <Button.Flyout>
+        <Flyout Placement="BottomEdgeAlignedLeft">
+            <StackPanel Width="260" Spacing="8">
+                                <ListBox MaxHeight="200"
+                         ItemsSource="{Binding Categories}"
+                         SelectedItem="{Binding ProductCategory}"
+                         Tapped="OnCategoryTapped">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        Classes="trash"
+                                        Content="🗑"
+                                        ToolTip.Tip="Удалить категорию"
+                                        Click="OnDeleteCategoryClick" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Separator />
+
+                <Button Content="+ Добавить категорию"
+                        HorizontalAlignment="Stretch"
+                        Command="{Binding ShowAddCategoryCommand}" />
+
+                <StackPanel Spacing="8" IsVisible="{Binding IsAddCategoryVisible}">
+                    <TextBox Text="{Binding NewCategoryName}"
+                             Watermark="Название категории" />
+                    <Button Content="Сохранить"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding AddCategoryCommand}" />
+                </StackPanel>
+
+                <TextBlock Text="{Binding CategoryMessage}"
+                           Foreground="#D64545"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding CategoryMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+        </Flyout>
+    </Button.Flyout>
+</Button>
               
                 <TextBox Grid.Column="2"
                          Text="{Binding ProductPrice}"
@@ -82,6 +154,13 @@
                             Content="Добавить" />
                 </StackPanel>
             </Grid>
+
+            
+
+            <TextBlock Text="{Binding CategoryMessage}"
+                       Foreground="#D64545"
+                       IsVisible="{Binding CategoryMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
         </Border>
 
         <Grid Grid.Row="2" ColumnDefinitions="3*,Auto" ColumnSpacing="12">
@@ -185,5 +264,52 @@
                 Text="{Binding CounterText}" />
             <ContentControl Grid.Column="2" Content="{Binding CurrentPage}" />
         </Grid>
+                <Border Grid.RowSpan="4"
+                Margin="-16"
+                Background="#B0000000"
+                IsVisible="{Binding CategoryToDelete, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Border Width="380"
+                    Padding="24"
+                    CornerRadius="16"
+                    BorderThickness="1"
+                    BorderBrush="#40FFFFFF"
+                    Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                    BoxShadow="0 12 40 0 #80000000"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                <StackPanel Spacing="12">
+                    <Border Width="56" Height="56" CornerRadius="28"
+                            Background="#30D64545"
+                            HorizontalAlignment="Center">
+                        <TextBlock Text="🗑" FontSize="26"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="{Binding CategoryToDelete, StringFormat='Удалить «{0}»?'}"
+                               FontSize="20" FontWeight="Bold"
+                               TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DeleteCategoryMessage}"
+                               Opacity="0.7"
+                               TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding DeleteCategoryError}"
+                               Foreground="#D64545"
+                               TextAlignment="Center"
+                               IsVisible="{Binding DeleteCategoryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,8,0,0">
+                        <Button Content="Отмена"
+                                IsCancel="True"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Command="{Binding CancelDeleteCategoryCommand}" />
+                        <Button Grid.Column="1"
+                                Classes="danger"
+                                Content="Удалить"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Center"
+                                Command="{Binding ConfirmDeleteCategoryCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Border>
     </Grid>
 </Window>

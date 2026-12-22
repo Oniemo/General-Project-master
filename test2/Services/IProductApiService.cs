@@ -11,5 +11,8 @@ namespace test2.Services
         Task UpdateAsync(int id, SaveProductDto dto);
         Task DeleteAsync(int id);
         Task ClearAsync();
+        Task<List<CategoryDto>> GetCategoriesAsync();
+        Task<CategoryDto?> CreateCategoryAsync(string name);
+        Task DeleteCategoryAsync(string name);
     }
 }
